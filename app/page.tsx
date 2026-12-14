@@ -56,14 +56,14 @@ export default function Home() {
           </div>
         }
       >
-        <div className="bg-bg text-fg min-h-screen w-full overflow-x-hidden">
+        <div className="bg-bg text-fg min-h-screen w-full overflow-x-clip">
           <ReadingProgressBar />
           <Navbar />
           <HeroSection />
 
           <div
             id="about"
-            className="relative w-full max-w-[1480px] mx-auto px-6 sm:px-10 lg:px-16 pt-16 md:pt-28 pb-20 md:pb-32 overflow-hidden"
+            className="relative w-full max-w-[1480px] mx-auto px-6 sm:px-10 lg:px-16 pt-16 md:pt-28 pb-20 md:pb-32 overflow-x-clip"
             ref={ref}
           >
             <Skiggle />

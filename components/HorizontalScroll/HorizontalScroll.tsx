@@ -13,6 +13,7 @@ const HorizontalScroll = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const wrapper = wrapperRef.current;
     const sticky = stickyRef.current;
@@ -25,8 +26,11 @@ const HorizontalScroll = () => {
       const getPinDistance = () => {
         const textWidth = text.scrollWidth;
         const viewport = window.innerWidth;
-        const travel = Math.max(textWidth - viewport * 0.1, viewport);
-        return travel;
+        const rawTravel = Math.max(textWidth - viewport * 0.1, viewport);
+        if (viewport < 768) {
+          return Math.min(rawTravel, Math.max(viewport * 4, 1400));
+        }
+        return rawTravel;
       };
 
       const scrollTween = gsap.to(text, {

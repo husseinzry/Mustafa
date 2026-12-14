@@ -78,6 +78,18 @@ const HeroSection = () => {
     if (typeof window === "undefined") return;
 
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const unlockScroll = () => {
+      document.body.style.overflow = "";
+      const lenis = (window as any).__lenis;
+      if (lenis) {
+        if (typeof lenis.start === "function") lenis.start();
+        if (typeof lenis.resize === "function") lenis.resize();
+      }
+      ScrollTrigger.refresh();
+    };
+
     document.body.style.overflow = "hidden";
 
     const headingChars = headingRef.current?.querySelectorAll(".hero-char") || [];
@@ -99,29 +111,10 @@ const HeroSection = () => {
       animation: endLineRef.current ? gsap.to(endLineRef.current, { autoAlpha: 1, ease: "none" }) : undefined,
     });
 
-    // Request gyro permissions on iOS 13+ if supported
-    const requestGyroPermission = () => {
-      if (
-        typeof (window as any).DeviceOrientationEvent !== "undefined" &&
-        typeof (window as any).DeviceOrientationEvent.requestPermission === "function"
-      ) {
-        (window as any).DeviceOrientationEvent.requestPermission().catch(() => {});
-      }
-    };
-
-    const handleFirstGesture = () => {
-      requestGyroPermission();
-      window.removeEventListener("touchstart", handleFirstGesture);
-      window.removeEventListener("click", handleFirstGesture);
-    };
-
-    window.addEventListener("touchstart", handleFirstGesture, { once: true, passive: true });
-    window.addEventListener("click", handleFirstGesture, { once: true });
-
-    // Initialize parallax-js after reveal completes
+    // Initialize parallax-js after reveal completes (desktop only)
     const initParallax = async () => {
       if (typeof window === "undefined" || !sectionRef.current) return;
-      const isMobile = detectBrowserDevice() === "mobile";
+      if (detectBrowserDevice() === "mobile") return;
       try {
         const mod = await import("parallax-js");
         const Parallax = mod.default || mod;
@@ -134,27 +127,16 @@ const HeroSection = () => {
           parallaxInstanceRef.current = null;
         }
 
-        if (isMobile) {
-          // On mobile browser: lock parallax so phone gyroscope/tilt never displaces the centered portrait
-          parallaxInstanceRef.current = new Parallax(sectionRef.current, {
-            relativeInput: true,
-            hoverOnly: true,
-            selector: ".hero-layer",
-            scalarX: 0,
-            scalarY: 0,
-          });
-        } else {
-          // On desktop browser: smooth mouse cursor tracking
-          parallaxInstanceRef.current = new Parallax(sectionRef.current, {
-            relativeInput: true,
-            hoverOnly: true,
-            selector: ".hero-layer",
-            scalarX: 2,
-            scalarY: 2,
-            frictionX: 0.1,
-            frictionY: 0.1,
-          });
-        }
+        // On desktop browser: smooth mouse cursor tracking
+        parallaxInstanceRef.current = new Parallax(sectionRef.current, {
+          relativeInput: true,
+          hoverOnly: true,
+          selector: ".hero-layer",
+          scalarX: 2,
+          scalarY: 2,
+          frictionX: 0.1,
+          frictionY: 0.1,
+        });
       } catch (err) {
         // Smooth fallback if parallax-js is unavailable
       }
@@ -166,8 +148,7 @@ const HeroSection = () => {
 
     const tl = gsap.timeline({
       onComplete: () => {
-        setLoaderDone(true);
-        document.body.style.overflow = "";
+        unlockScroll();
         initParallax();
       },
     });
@@ -190,16 +171,24 @@ const HeroSection = () => {
       "anim"
     );
 
-    // Loader slide up
+    // Loader slide up — unlock scrolling immediately as soon as the curtain lifts
     if (loaderRef.current) {
       tl.to(
         loaderRef.current,
         {
           y: "-100%",
-          duration: 1.8,
+          duration: 1.5,
           ease: "power3.out",
+          onComplete: () => {
+            if (loaderRef.current) {
+              loaderRef.current.style.pointerEvents = "none";
+              loaderRef.current.style.display = "none";
+            }
+            setLoaderDone(true);
+            unlockScroll();
+          },
         },
-        "anim+=2.2"
+        "anim+=2.1"
       );
     }
 
@@ -230,7 +219,7 @@ const HeroSection = () => {
           duration: 1,
           ease: "power3.out",
         },
-        "anim+=3.2"
+        "anim+=3.0"
       );
     }
 
@@ -242,10 +231,10 @@ const HeroSection = () => {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          duration: 1.2,
+          duration: 1.1,
           ease: "power2.out",
         },
-        "anim+=4.0"
+        "anim+=3.6"
       );
     }
 
@@ -259,7 +248,7 @@ const HeroSection = () => {
           duration: 1,
           ease: "power2.out",
         },
-        "anim+=4.3"
+        "anim+=3.9"
       );
     }
 
@@ -273,7 +262,7 @@ const HeroSection = () => {
           duration: 1,
           ease: "power2.out",
         },
-        "anim+=4.5"
+        "anim+=4.1"
       );
     }
 
@@ -286,8 +275,6 @@ const HeroSection = () => {
         } catch (e) {}
         parallaxInstanceRef.current = null;
       }
-      window.removeEventListener("touchstart", handleFirstGesture);
-      window.removeEventListener("click", handleFirstGesture);
       document.body.style.overflow = "";
     };
   }, []);

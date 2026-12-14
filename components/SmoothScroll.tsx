@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 const SmoothScroll = ({ children }: { children?: React.ReactNode }) => {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     const isTouch =
       typeof window !== "undefined" &&
@@ -18,7 +19,9 @@ const SmoothScroll = ({ children }: { children?: React.ReactNode }) => {
     const lenis = new Lenis({
       duration: isTouch ? 1.0 : 1.5,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: isTouch ? 1.5 : 0.25,
+      smoothWheel: true,
+      syncTouch: false,
+      autoResize: true,
     });
 
     if (typeof window !== "undefined") {

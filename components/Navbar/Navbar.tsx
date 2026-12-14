@@ -45,11 +45,13 @@ function Navbar() {
 
   useEffect(() => {
     if (typeof document === "undefined") return;
+    const lenis = (window as any).__lenis;
     if (mobileOpen) {
-      const prev = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      if (lenis && typeof lenis.stop === "function") lenis.stop();
       return () => {
-        document.body.style.overflow = prev;
+        document.body.style.overflow = "";
+        if (lenis && typeof lenis.start === "function") lenis.start();
       };
     }
   }, [mobileOpen]);
